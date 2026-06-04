@@ -1,0 +1,22 @@
+[
+  {
+    "id": "1",
+    "title": "Super App",
+    "description": "A blazing-fast web application built with React and Node.js. Fights crime and slow load times!",
+    "githubUrl": "https://github.com",
+    "liveUrl": "",
+    "imageUrl": "https://placehold.co/600x400/1d3557/f4d03f?text=SUPER+APP",
+    "tags": ["React", "Node.js", "MongoDB"],
+    "featured": true
+  },
+  {
+    "id": "2",
+    "title": "The API Crusader",
+    "description": "RESTful API service that handles thousands of requests per second without breaking a sweat.",
+    "githubUrl": "https://github.com",
+    "liveUrl": "",
+    "imageUrl": "https://placehold.co/600x400/e63946/fafafa?text=API+CRUSADER",
+    "tags": ["Express", "PostgreSQL", "Docker"],
+    "featured": false
+  }
+]

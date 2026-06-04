@@ -1,26 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --comic-red: #e63946;
+  --comic-blue: #1d3557;
+  --comic-yellow: #f4d03f;
+  --comic-light-blue: #457b9d;
+  --comic-black: #0a0a0a;
+  --comic-white: #fafafa;
+  --comic-bg: #fffde7;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--comic-bg);
+  color: var(--comic-black);
+  font-family: 'Comic Neue', cursive;
+  overflow-x: hidden;
 }
+
+.font-bangers {
+  font-family: 'Bangers', cursive;
+  letter-spacing: 0.05em;
+}
+
+/* Halftone background pattern */
+.halftone {
+  background-image: radial-gradient(circle, rgba(0,0,0,0.15) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.halftone-red {
+  background-image: radial-gradient(circle, rgba(230,57,70,0.2) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+.halftone-blue {
+  background-image: radial-gradient(circle, rgba(29,53,87,0.15) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+/* Comic panel border */
+.comic-panel {
+  border: 3px solid var(--comic-black);
+  box-shadow: 6px 6px 0px var(--comic-black);
+}
+
+.comic-panel-sm {
+  border: 3px solid var(--comic-black);
+  box-shadow: 4px 4px 0px var(--comic-black);
+}
+
+/* Speech bubble */
+.speech-bubble {
+  position: relative;
+  background: white;
+  border: 3px solid var(--comic-black);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0px var(--comic-black);
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -18px;
+  left: 24px;
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 18px solid var(--comic-black);
+}
+
+.speech-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -13px;
+  left: 26px;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 16px solid white;
+  z-index: 1;
+}
+
+/* Action text / ZAP effect */
+.action-text {
+  font-family: 'Bangers', cursive;
+  -webkit-text-stroke: 2px var(--comic-black);
+  text-shadow:
+    3px 3px 0 var(--comic-black),
+    -1px -1px 0 var(--comic-black);
+  letter-spacing: 0.05em;
+}
+
+/* Jagged/starburst shape */
+.starburst {
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* Button comic style */
+.comic-btn {
+  border: 3px solid var(--comic-black);
+  box-shadow: 4px 4px 0px var(--comic-black);
+  transition: all 0.1s ease;
+  font-family: 'Bangers', cursive;
+  letter-spacing: 0.05em;
+}
+
+.comic-btn:hover {
+  box-shadow: 2px 2px 0px var(--comic-black);
+  transform: translate(2px, 2px);
+}
+
+.comic-btn:active {
+  box-shadow: 0px 0px 0px var(--comic-black);
+  transform: translate(4px, 4px);
+}
+
+/* Input comic style */
+.comic-input {
+  border: 3px solid var(--comic-black);
+  box-shadow: 3px 3px 0px var(--comic-black);
+  background: white;
+  font-family: 'Comic Neue', cursive;
+  outline: none;
+  transition: box-shadow 0.1s ease;
+}
+
+.comic-input:focus {
+  box-shadow: 5px 5px 0px var(--comic-black);
+}
+
+/* Zigzag border top */
+.zigzag-top {
+  position: relative;
+}
+
+.zigzag-top::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background-image: linear-gradient(135deg, var(--comic-bg) 33.33%, transparent 33.33%), linear-gradient(225deg, var(--comic-bg) 33.33%, transparent 33.33%);
+  background-size: 24px 12px;
+  background-repeat: repeat-x;
+}
+
+/* Section separator */
+.panel-gap {
+  border-top: 4px solid var(--comic-black);
+}
+
+/* Card hover effect */
+.comic-card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.comic-card-hover:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0px var(--comic-black) !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--comic-yellow); border-left: 2px solid black; }
+::-webkit-scrollbar-thumb { background: var(--comic-red); border: 2px solid black; }

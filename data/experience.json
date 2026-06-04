@@ -1,0 +1,18 @@
+[
+  {
+    "id": "1",
+    "company": "Acme Corp",
+    "role": "Senior Developer",
+    "period": "2022 – Present",
+    "description": "Led a team of 5 developers building scalable microservices. Saved the world from legacy code one sprint at a time.",
+    "technologies": ["React", "Node.js", "AWS"]
+  },
+  {
+    "id": "2",
+    "company": "Stark Industries",
+    "role": "Frontend Developer",
+    "period": "2020 – 2022",
+    "description": "Crafted pixel-perfect UIs and slayed performance bugs across the entire product suite.",
+    "technologies": ["Vue.js", "TypeScript", "GraphQL"]
+  }
+]

@@ -1,22 +1,41 @@
 [
   {
-    "id": "1",
-    "title": "Super App",
-    "description": "A blazing-fast web application built with React and Node.js. Fights crime and slow load times!",
-    "githubUrl": "https://github.com",
-    "liveUrl": "",
-    "imageUrl": "https://placehold.co/600x400/1d3557/f4d03f?text=SUPER+APP",
-    "tags": ["React", "Node.js", "MongoDB"],
+    "id": "dfafe2b0-0075-48b4-a1e8-e494c5edfe2e",
+    "title": "Roomora",
+    "description": "sdasdasd\nasdada\nasdasda\ndasdada\ndas",
+    "githubUrl": "https://github.com/wathsara02/Roomora",
+    "liveUrl": "https://roomora-kappa.vercel.app/",
+    "imageUrl": "",
+    "tags": [
+      "TypeScript"
+    ],
+    "featured": false
+  },
+  {
+    "id": "a97bc254-70e2-4ad8-8685-013d48564580",
+    "title": "Intelligent OMI",
+    "description": "Intelligent Omi is a real-time multiplayer web platform for the traditional Sri Lankan card game Omi, integrated with an AI opponent trained using multi-agent reinforcement learning. Built with React, FastAPI, WebSockets, and PyTorch, the project allows users to play online against human players or AI bots while demonstrating end-to-end AI system development, from game environment design and model training to backend deployment and interactive gameplay.",
+    "githubUrl": "https://github.com/wathsara02/PUSL3190",
+    "liveUrl": "https://omilk.vercel.app/",
+    "imageUrl": "",
+    "tags": [
+      "Python",
+      "machine learning",
+      "reinforcement learning",
+      "websockets"
+    ],
     "featured": true
   },
   {
-    "id": "2",
-    "title": "The API Crusader",
-    "description": "RESTful API service that handles thousands of requests per second without breaking a sweat.",
-    "githubUrl": "https://github.com",
-    "liveUrl": "",
-    "imageUrl": "https://placehold.co/600x400/e63946/fafafa?text=API+CRUSADER",
-    "tags": ["Express", "PostgreSQL", "Docker"],
+    "id": "a2963192-59d0-4896-b957-bba78cab4697",
+    "title": "ceylon-compass",
+    "description": "Ceylon Compass is a full-stack web application designed to connect Sri Lankan culture and cuisine with a global audience. Built with a React/Vite frontend and backend structure, the project focuses on showcasing cultural experiences, managing user interaction data, and presenting Sri Lankan food and travel-related content through a modern web platform.",
+    "githubUrl": "https://github.com/wathsara02/ceylon-compass",
+    "liveUrl": "https://ceylon-compass.vercel.app",
+    "imageUrl": "",
+    "tags": [
+      "JavaScript"
+    ],
     "featured": false
   }
 ]

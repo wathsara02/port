@@ -1,7 +1,9 @@
 {
-  "name": "Your Name",
-  "title": "Full Stack Developer",
+  "name": "Wathsara kalhara",
+  "title": "AI/ML Engineer",
   "tagline": "Turning coffee into code since 2016!",
-  "bio": "I'm a passionate developer who loves building things that matter. Armed with a keyboard and an unhealthy amount of determination.",
-  "imageUrl": ""
+  "bio": "I am a results-driven Data Science undergraduate at Plymouth University, with a strong interest in applied machine learning, deep reinforcement learning, computer vision, and full-stack software development.",
+  "imageUrl": "",
+  "roles": ["AI/ML ENGINEER", "DATA SCIENTIST", "FULL STACK DEV", "PROBLEM SOLVER", "CODE WIZARD"],
+  "techStack": ["Python", "TensorFlow", "PyTorch", "React", "TypeScript", "Node.js", "Next.js", "PostgreSQL", "Docker", "AWS", "OpenCV", "Scikit-learn"]
 }

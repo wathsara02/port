@@ -1,9 +1,23 @@
 [
   {
-    "id": "1",
-    "institution": "University of Heroes",
-    "degree": "B.Sc. Computer Science",
-    "period": "2016 – 2020",
-    "description": "Studied algorithms, data structures, and how to build things that don't explode in production."
+    "id": "e9fe12f4-d54e-488f-8dc8-9f44fe4e602f",
+    "institution": "Dharmapala Vidyalaya Pannipitiya",
+    "degree": "GCE A/L",
+    "period": "2019 - 2023",
+    "description": "Physical Science Stream - 3 S Passes"
+  },
+  {
+    "id": "b70d8d79-c273-4e3f-bee3-65d225b513d4",
+    "institution": "Dharmapala Vidyalaya Kottawa",
+    "degree": "GCE O/L",
+    "period": "2007 -2018",
+    "description": "English Medium - 7A - 2B"
+  },
+  {
+    "id": "04bcf0e6-63d5-4a2c-b451-16fe240161a1",
+    "institution": "University Of Plymouth",
+    "degree": "B.Sc (hons) Data  Science",
+    "period": "2023-2026",
+    "description": ""
   }
 ]

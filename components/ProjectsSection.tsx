@@ -1,108 +1,139 @@
 "use client";
 
-import Image from "next/image";
 import { Project } from "@/types";
+import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-function ProjectCard({ project }: { project: Project }) {
+gsap.registerPlugin(ScrollTrigger);
+
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const col = index % 3;
+  const row = Math.floor(index / 3);
+
   return (
-    <div className="comic-panel comic-card-hover flex flex-col overflow-hidden" style={{ background: "white" }}>
-      {/* Image */}
-      <div className="relative w-full overflow-hidden border-b-3" style={{ height: 200, borderBottom: "3px solid var(--comic-black)" }}>
-        {project.imageUrl ? (
-          <Image src={project.imageUrl} alt={project.title} fill className="object-cover" unoptimized />
-        ) : (
-          <div className="w-full h-full halftone-blue flex items-center justify-center" style={{ background: "var(--comic-light-blue)" }}>
-            <span className="font-bangers text-3xl text-white" style={{ WebkitTextStroke: "1px var(--comic-black)" }}>NO IMAGE</span>
-          </div>
-        )}
-        {/* Featured badge */}
-        {project.featured && (
-          <div className="absolute top-3 right-3 font-bangers text-sm px-2 py-1 comic-panel-sm rotate-[3deg]" style={{ background: "var(--comic-yellow)", color: "var(--comic-black)" }}>
-            ★ FEATURED
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="flex flex-col flex-1 p-5 gap-3">
-        <h3 className="font-bangers text-2xl md:text-3xl" style={{ color: "var(--comic-blue)" }}>
-          {project.title}
+    <motion.div
+      className="comic-panel flex flex-col overflow-hidden"
+      style={{ background: "var(--comic-bg)" }}
+      initial={{ opacity: 0, y: 50, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ type: "spring", stiffness: 200, damping: 22, delay: row * 0.08 + col * 0.1 }}
+      whileHover={{ y: -8, rotate: [-0.5, 0.5, 0][col], boxShadow: "10px 10px 0px var(--comic-black)", transition: { duration: 0.15 } }}
+    >
+      <div className="p-8 flex flex-col gap-4 flex-1">
+        <h3 className="font-bangers text-3xl" style={{ color: "var(--comic-black)" }}>
+          {project.title.toUpperCase()}
         </h3>
-
-        <p className="text-sm font-bold leading-relaxed flex-1" style={{ fontFamily: "'Comic Neue', cursive" }}>
+        <p className="text-base leading-relaxed flex-1" style={{ fontFamily: "'Comic Neue', cursive" }}>
           {project.description}
         </p>
 
-        {/* Tags */}
         {project.tags.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <span key={tag} className="comic-panel-sm px-2 py-0.5 text-xs font-bangens font-bold tracking-wide" style={{ background: "var(--comic-yellow)", fontFamily: "'Bangers', cursive", letterSpacing: "0.05em" }}>
+            {project.tags.map((tag, ti) => (
+              <motion.span
+                key={tag}
+                initial={{ opacity: 0, scale: 0.7 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: ti * 0.06 + 0.2, type: "spring", stiffness: 300 }}
+                whileHover={{ scale: 1.1 }}
+                className="text-sm font-bold px-4 py-1"
+                style={{ border: "2px solid var(--comic-black)", borderRadius: 999, fontFamily: "'Comic Neue', cursive", background: "white" }}
+              >
                 {tag}
-              </span>
+              </motion.span>
             ))}
           </div>
         )}
 
-        {/* Links */}
-        <div className="flex gap-3 mt-2 pt-3" style={{ borderTop: "2px solid var(--comic-black)" }}>
+        <div className="flex gap-3 mt-2">
           {project.githubUrl && (
-            <a
+            <motion.a
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="comic-btn flex items-center gap-2 px-4 py-2 text-base font-bangers"
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              className="comic-btn flex-1 flex items-center justify-center gap-2 py-3 font-bangers text-lg"
               style={{ background: "var(--comic-black)", color: "white" }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg>
-              GITHUB
-            </a>
+              {"<> CODE"}
+            </motion.a>
           )}
           {project.liveUrl && (
-            <a
+            <motion.a
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="comic-btn flex items-center gap-2 px-4 py-2 text-base font-bangers"
-              style={{ background: "var(--comic-red)", color: "white" }}
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              className="comic-btn flex-1 flex items-center justify-center gap-2 py-3 font-bangers text-lg"
+              style={{ background: "var(--comic-yellow)", color: "var(--comic-black)" }}
             >
-              ↗ LIVE
-            </a>
+              ⚡ DEMO
+            </motion.a>
+          )}
+          {!project.githubUrl && !project.liveUrl && (
+            <span className="font-bangers text-base opacity-40">COMING SOON</span>
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 export default function ProjectsSection({ projects }: { projects: Project[] }) {
-  return (
-    <section id="projects" className="relative py-20 px-4 md:px-8" style={{ background: "var(--comic-blue)" }}>
-      {/* Halftone overlay */}
-      <div className="absolute inset-0 halftone opacity-20 pointer-events-none" />
+  const titleRef = useRef<HTMLDivElement>(null);
 
-      <div className="relative max-w-6xl mx-auto">
-        {/* Section title */}
-        <div className="flex items-center gap-4 mb-12">
-          <div className="flex-1 h-1" style={{ background: "var(--comic-yellow)" }} />
-          <div className="comic-panel px-6 py-3" style={{ background: "var(--comic-yellow)" }}>
-            <h2 className="font-bangers text-4xl md:text-6xl" style={{ color: "var(--comic-blue)", WebkitTextStroke: "1.5px var(--comic-black)" }}>
-              PROJECTS
-            </h2>
-          </div>
-          <div className="flex-1 h-1" style={{ background: "var(--comic-yellow)" }} />
+  useEffect(() => {
+    if (!titleRef.current) return;
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: titleRef.current, start: "top 85%", once: true },
+    });
+    tl.from(titleRef.current.querySelector("h2"), {
+      scale: 0.5,
+      opacity: 0,
+      duration: 0.5,
+      ease: "back.out(1.7)",
+    }).from(
+      titleRef.current.querySelector("p"),
+      { opacity: 0, y: 10, duration: 0.4, ease: "power2.out" },
+      "-=0.1"
+    );
+  }, []);
+
+  return (
+    <section id="missions" className="relative py-28 px-6 md:px-12" style={{ background: "var(--comic-bg)" }}>
+      <div className="absolute inset-0 halftone opacity-20 pointer-events-none" />
+      <div className="relative max-w-7xl mx-auto">
+        <div ref={titleRef} className="text-center mb-16">
+          <h2
+            className="font-bangers inline-flex items-center gap-4"
+            style={{
+              fontSize: "clamp(4rem, 10vw, 7rem)",
+              color: "var(--comic-yellow)",
+              WebkitTextStroke: "4px var(--comic-black)",
+              textShadow: "5px 5px 0 var(--comic-black)",
+            }}
+          >
+            MISSIONS <span style={{ WebkitTextStroke: "0", textShadow: "none" }}>🚀</span>
+          </h2>
+          <p className="font-bangers tracking-widest mt-2" style={{ color: "var(--comic-black)", fontSize: 16 }}>
+            ★ HAND-PICKED BATTLES WON ★
+          </p>
         </div>
 
-        {/* Grid */}
         {projects.length === 0 ? (
-          <div className="comic-panel p-10 text-center" style={{ background: "white" }}>
-            <p className="font-bangers text-3xl" style={{ color: "var(--comic-red)" }}>NO PROJECTS YET!</p>
-            <p className="mt-2 font-bold">Add some from the admin panel.</p>
+          <div className="comic-panel p-14 text-center" style={{ background: "white" }}>
+            <p className="font-bangers text-4xl" style={{ color: "var(--comic-red)" }}>NO MISSIONS YET!</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+            {projects.map((project, i) => (
+              <ProjectCard key={project.id} project={project} index={i} />
             ))}
           </div>
         )}

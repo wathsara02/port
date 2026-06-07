@@ -4,6 +4,25 @@ import { Project, Experience, Education, Hero } from "@/types";
 
 const dataDir = path.join(process.cwd(), "data");
 
+// Parses "2020 – Present" or "2018 – 2022" → end year (Present = 9999)
+function periodEndYear(period: string): number {
+  const end = period.split(/[-–—]/).pop()?.trim() ?? "";
+  if (/present/i.test(end)) return 9999;
+  const y = parseInt(end);
+  return isNaN(y) ? 0 : y;
+}
+
+function periodStartYear(period: string): number {
+  const start = period.split(/[-–—]/)[0]?.trim() ?? "";
+  const y = parseInt(start);
+  return isNaN(y) ? 0 : y;
+}
+
+function byDateDesc(a: { period: string }, b: { period: string }): number {
+  const endDiff = periodEndYear(b.period) - periodEndYear(a.period);
+  return endDiff !== 0 ? endDiff : periodStartYear(b.period) - periodStartYear(a.period);
+}
+
 function readJSON<T>(filename: string): T {
   const file = path.join(dataDir, filename);
   return JSON.parse(fs.readFileSync(file, "utf-8")) as T;
@@ -23,7 +42,7 @@ export function saveProjects(projects: Project[]): void {
 }
 
 export function getExperience(): Experience[] {
-  return readJSON<Experience[]>("experience.json");
+  return readJSON<Experience[]>("experience.json").sort(byDateDesc);
 }
 
 export function saveExperience(experience: Experience[]): void {
@@ -31,7 +50,7 @@ export function saveExperience(experience: Experience[]): void {
 }
 
 export function getEducation(): Education[] {
-  return readJSON<Education[]>("education.json");
+  return readJSON<Education[]>("education.json").sort(byDateDesc);
 }
 
 export function saveEducation(education: Education[]): void {

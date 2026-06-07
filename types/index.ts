@@ -32,4 +32,6 @@ export interface Hero {
   tagline: string;
   bio: string;
   imageUrl: string;
+  roles: string[];
+  techStack: string[];
 }

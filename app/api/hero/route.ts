@@ -20,6 +20,8 @@ export async function PUT(req: NextRequest) {
     tagline: body.tagline ?? current.tagline,
     bio: body.bio ?? current.bio,
     imageUrl: body.imageUrl ?? current.imageUrl,
+    roles: body.roles ?? current.roles ?? [],
+    techStack: body.techStack ?? current.techStack ?? [],
   };
 
   saveHero(updated);

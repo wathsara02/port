@@ -95,7 +95,7 @@ function ConfirmBtn({ onConfirm, label = "DELETE" }: { onConfirm: () => void; la
 // ─── Hero Editor ──────────────────────────────────────────────────────────────
 
 function HeroEditor({ initial }: { initial: Hero }) {
-  const [form, setForm] = useState<Hero>(initial);
+  const [form, setForm] = useState<Hero>({ ...initial, roles: initial.roles ?? [], techStack: initial.techStack ?? [] });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -121,12 +121,252 @@ function HeroEditor({ initial }: { initial: Hero }) {
       <Field label="TAGLINE"><Input value={form.tagline} onChange={set("tagline")} placeholder="Turning coffee into code!" /></Field>
       <Field label="BIO"><Textarea value={form.bio} onChange={set("bio")} placeholder="Write about yourself..." /></Field>
       <Field label="PROFILE IMAGE URL"><Input value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://..." /></Field>
+      <Field label="ROLES (cycling animation — e.g. DEVELOPER, DESIGNER, HERO)">
+        <TagsInput value={form.roles} onChange={(v) => setForm((f) => ({ ...f, roles: v }))} />
+      </Field>
+      <Field label="TECH STACK (marquee strip)">
+        <TagsInput value={form.techStack} onChange={(v) => setForm((f) => ({ ...f, techStack: v }))} />
+      </Field>
       <div className="flex justify-end">
         <button type="submit" disabled={saving} className="comic-btn px-6 py-3 font-bangers text-lg" style={{ background: saved ? "green" : "var(--comic-blue)", color: "white" }}>
           {saving ? "SAVING..." : saved ? "SAVED! ✓" : "SAVE HERO"}
         </button>
       </div>
     </form>
+  );
+}
+
+// ─── GitHub Importer ──────────────────────────────────────────────────────────
+
+interface GitHubRepo {
+  id: number;
+  name: string;
+  description: string | null;
+  html_url: string;
+  homepage: string | null;
+  topics: string[];
+  language: string | null;
+  stargazers_count: number;
+  fork: boolean;
+}
+
+function GitHubImporter({
+  existingUrls,
+  onImport,
+  onClose,
+}: {
+  existingUrls: Set<string>;
+  onImport: (data: Omit<Project, "id">) => Promise<void>;
+  onClose: () => void;
+}) {
+  const [username, setUsername] = useState("");
+  const [repos, setRepos] = useState<GitHubRepo[]>([]);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [fetching, setFetching] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(0);
+
+  async function fetchRepos() {
+    if (!username.trim()) return;
+    setFetching(true);
+    setError("");
+    setRepos([]);
+    setSelected(new Set());
+    setDone(0);
+    try {
+      const res = await fetch(
+        `https://api.github.com/users/${username.trim()}/repos?sort=updated&per_page=50&type=public`
+      );
+      if (res.status === 404) throw new Error("User not found on GitHub");
+      if (res.status === 403) throw new Error("Rate limit hit — try again in a minute");
+      if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+      const data: GitHubRepo[] = await res.json();
+      setRepos(data.filter((r) => !r.fork));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to fetch");
+    } finally {
+      setFetching(false);
+    }
+  }
+
+  const importable = repos.filter((r) => !existingUrls.has(r.html_url));
+
+  function toggleRepo(id: number) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    if (selected.size === importable.length) setSelected(new Set());
+    else setSelected(new Set(importable.map((r) => r.id)));
+  }
+
+  async function importSelected() {
+    setImporting(true);
+    let count = 0;
+    for (const repo of repos.filter((r) => selected.has(r.id))) {
+      await onImport({
+        title: repo.name,
+        description: repo.description || "",
+        githubUrl: repo.html_url,
+        liveUrl: repo.homepage || "",
+        imageUrl: "",
+        tags: [
+          ...(repo.topics || []),
+          ...(repo.language ? [repo.language] : []),
+        ],
+        featured: false,
+      });
+      count++;
+    }
+    setDone(count);
+    setSelected(new Set());
+    setImporting(false);
+  }
+
+  return (
+    <div className="comic-panel p-5 flex flex-col gap-4" style={{ background: "#eef4ff" }}>
+      <div className="flex items-center justify-between">
+        <h4 className="font-bangers text-xl" style={{ color: "var(--comic-blue)" }}>
+          ⚡ IMPORT FROM GITHUB
+        </h4>
+        <button
+          type="button"
+          onClick={onClose}
+          className="comic-btn px-3 py-1 font-bangers text-sm"
+          style={{ background: "white" }}
+        >
+          ✕ CLOSE
+        </button>
+      </div>
+
+      {/* Username row */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && fetchRepos()}
+          placeholder="GitHub username..."
+          className="comic-input px-3 py-2 text-sm flex-1"
+        />
+        <button
+          type="button"
+          onClick={fetchRepos}
+          disabled={fetching || !username.trim()}
+          className="comic-btn px-4 py-2 font-bangers text-sm"
+          style={{
+            background: "var(--comic-blue)",
+            color: "white",
+            opacity: !username.trim() ? 0.5 : 1,
+          }}
+        >
+          {fetching ? "FETCHING..." : "FETCH REPOS"}
+        </button>
+      </div>
+
+      {error && (
+        <p className="font-bangers text-base" style={{ color: "var(--comic-red)" }}>
+          ⚠ {error}
+        </p>
+      )}
+
+      {done > 0 && (
+        <p className="font-bangers text-base" style={{ color: "green" }}>
+          ✓ {done} {done === 1 ? "REPO" : "REPOS"} IMPORTED!
+        </p>
+      )}
+
+      {repos.length > 0 && (
+        <>
+          {/* Select all + import button */}
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={selected.size === importable.length && importable.length > 0}
+                onChange={toggleAll}
+                className="w-4 h-4"
+              />
+              <span className="font-bangers text-sm">
+                SELECT ALL ({importable.length} available)
+              </span>
+            </label>
+            {selected.size > 0 && (
+              <button
+                type="button"
+                onClick={importSelected}
+                disabled={importing}
+                className="comic-btn px-4 py-2 font-bangers text-sm"
+                style={{ background: "var(--comic-blue)", color: "white" }}
+              >
+                {importing ? "IMPORTING..." : `IMPORT ${selected.size} SELECTED`}
+              </button>
+            )}
+          </div>
+
+          {/* Repo list */}
+          <div className="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1">
+            {repos.map((repo) => {
+              const alreadyImported = existingUrls.has(repo.html_url);
+              return (
+                <label
+                  key={repo.id}
+                  className={`flex items-start gap-3 p-3 comic-panel-sm ${alreadyImported ? "opacity-40" : "cursor-pointer"}`}
+                  style={{ background: "white" }}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={alreadyImported}
+                    checked={selected.has(repo.id)}
+                    onChange={() => toggleRepo(repo.id)}
+                    className="w-4 h-4 mt-0.5 flex-shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bangers text-base" style={{ color: "var(--comic-blue)" }}>
+                        {repo.name}
+                      </span>
+                      {repo.language && (
+                        <span
+                          className="text-xs font-bangers comic-panel-sm px-1.5 py-0.5"
+                          style={{ background: "var(--comic-bg)" }}
+                        >
+                          {repo.language}
+                        </span>
+                      )}
+                      {repo.stargazers_count > 0 && (
+                        <span className="text-xs" style={{ fontFamily: "'Comic Neue', cursive" }}>
+                          ★ {repo.stargazers_count}
+                        </span>
+                      )}
+                      {alreadyImported && (
+                        <span className="text-xs font-bangers" style={{ color: "var(--comic-red)" }}>
+                          IMPORTED
+                        </span>
+                      )}
+                    </div>
+                    {repo.description && (
+                      <p
+                        className="text-xs mt-0.5 line-clamp-1"
+                        style={{ fontFamily: "'Comic Neue', cursive" }}
+                      >
+                        {repo.description}
+                      </p>
+                    )}
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -185,6 +425,7 @@ function ProjectsManager({ initial }: { initial: Project[] }) {
   const [projects, setProjects] = useState<Project[]>(initial);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [showGitHub, setShowGitHub] = useState(false);
 
   async function handleAdd(data: Omit<Project, "id">) {
     const res = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
@@ -232,15 +473,38 @@ function ProjectsManager({ initial }: { initial: Project[] }) {
         </div>
       ))}
 
-      {adding ? (
+      {adding && (
         <div className="comic-panel p-4" style={{ background: "#f0f4ff" }}>
           <h4 className="font-bangers text-lg mb-3" style={{ color: "var(--comic-blue)" }}>NEW PROJECT</h4>
           <ProjectForm onSave={handleAdd} onCancel={() => setAdding(false)} />
         </div>
-      ) : (
-        <button onClick={() => setAdding(true)} className="comic-btn py-3 font-bangers text-lg w-full" style={{ background: "var(--comic-yellow)", color: "var(--comic-black)" }}>
-          + ADD NEW PROJECT
-        </button>
+      )}
+
+      {showGitHub && (
+        <GitHubImporter
+          existingUrls={new Set(projects.map((p) => p.githubUrl).filter(Boolean))}
+          onImport={handleAdd}
+          onClose={() => setShowGitHub(false)}
+        />
+      )}
+
+      {!adding && !showGitHub && (
+        <div className="flex gap-3">
+          <button
+            onClick={() => setAdding(true)}
+            className="comic-btn py-3 font-bangers text-lg flex-1"
+            style={{ background: "var(--comic-yellow)", color: "var(--comic-black)" }}
+          >
+            + ADD NEW PROJECT
+          </button>
+          <button
+            onClick={() => setShowGitHub(true)}
+            className="comic-btn py-3 font-bangers text-lg flex-1"
+            style={{ background: "var(--comic-blue)", color: "white" }}
+          >
+            ⚡ IMPORT FROM GITHUB
+          </button>
+        </div>
       )}
     </div>
   );
